@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para a Minha Princesa 💕</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --rose:     #ff2d55;
+    --rose-mid: #ff6b81;
+    --rose-soft:#ffb3c1;
+    --cream:    #fff5f7;
+    --gold:     #c9a96e;
+    --deep:     #1a0010;
+  }
+
+  html, body {
+    width: 100%; height: 100%;
+    background: var(--deep);
+    overflow: hidden;
+    font-family: 'Cormorant Garamond', serif;
+    cursor: none;
+  }
+
+  /* ── STARS ── */
+  #stars { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+
+  /* ── CANVAS (heart particles) ── */
+  #canvas { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+
+  /* ── CUSTOM CURSOR ── */
+  #cursor {
+    position: fixed; width: 18px; height: 18px;
+    background: var(--rose-soft); border-radius: 50%;
+    transform: translate(-50%,-50%);
+    pointer-events: none; z-index: 9999;
+    mix-blend-mode: screen;
+    transition: transform 0.1s;
+    box-shadow: 0 0 12px var(--rose-mid);
+  }
+
+  /* ── OVERLAY TEXT ── */
+  #overlay {
+    position: fixed; inset: 0; z-index: 10;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 0;
+    pointer-events: none;
+  }
+
+  .title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.2rem, 6vw, 4.5rem);
+    font-style: italic;
+    color: var(--cream);
+    text-shadow: 0 0 40px rgba(255,45,85,.6), 0 2px 4px rgba(0,0,0,.5);
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 1.8s ease, transform 1.8s ease;
+    text-align: center;
+    line-height: 1.2;
+    padding: 0 1rem;
+  }
+  .title.show { opacity: 1; transform: translateY(0); }
+
+  .subtitle {
+    font-size: clamp(1rem, 2.5vw, 1.5rem);
+    color: var(--rose-soft);
+    letter-spacing: .25em;
+    text-transform: uppercase;
+    margin-top: 1rem;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 1.6s ease 0.6s, transform 1.6s ease 0.6s;
+    text-align: center;
+  }
+  .subtitle.show { opacity: 1; transform: translateY(0); }
+
+  .msg {
+    font-size: clamp(1rem, 2vw, 1.3rem);
+    font-style: italic;
+    color: var(--gold);
+    margin-top: 1.8rem;
+    opacity: 0;
+    transform: translateY(15px);
+    transition: opacity 2s ease 1.2s, transform 2s ease 1.2s;
+    text-align: center;
+    padding: 0 2rem;
+    max-width: 520px;
+    line-height: 1.7;
+  }
+  .msg.show { opacity: 1; transform: translateY(0); }
+
+  /* ── PETAL SHOWER ── */
+  .petal {
+    position: fixed; top: -60px;
+    width: 12px; height: 12px;
+    background: radial-gradient(circle, var(--rose-soft), transparent);
+    border-radius: 50% 0 50% 0;
+    animation: fall linear infinite;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 2;
+  }
+  @keyframes fall {
+    0%  { opacity: .8; transform: translateY(0) rotate(0deg) scale(1); }
+    80% { opacity: .5; }
+    100%{ opacity: 0;  transform: translateY(110vh) rotate(360deg) scale(.4); }
+  }
+
+  /* ── GLOW PULSE ── */
+  #glow {
+    position: fixed;
+    left: 50%; top: 50%;
+    transform: translate(-50%,-50%);
+    width: 400px; height: 400px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,45,85,.18) 0%, transparent 70%);
+    pointer-events: none; z-index: 0;
+    animation: pulse 3s ease-in-out infinite;
+    opacity: 0;
+    transition: opacity 2s ease;
+  }
+  @keyframes pulse {
+    0%,100% { transform: translate(-50%,-50%) scale(1);   }
+    50%      { transform: translate(-50%,-50%) scale(1.35);}
+  }
+
+  /* ── BUTTON ── */
+  #btn-wrap {
+    position: fixed; bottom: 2.5rem; left: 50%;
+    transform: translateX(-50%);
+    z-index: 20; pointer-events: all;
+    opacity: 0; transition: opacity 1.5s ease 2s;
+  }
+  #btn-wrap.show { opacity: 1; }
+
+  #btn {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1rem;
+    color: var(--cream);
+    background: transparent;
+    border: 1px solid rgba(255,107,129,.4);
+    padding: .7rem 2rem;
+    border-radius: 50px;
+    cursor: pointer;
+    letter-spacing: .12em;
+    backdrop-filter: blur(6px);
+    transition: background .4s, border-color .4s, box-shadow .4s;
+  }
+  #btn:hover {
+    background: rgba(255,45,85,.15);
+    border-color: var(--rose-mid);
+    box-shadow: 0 0 20px rgba(255,45,85,.3);
+  }
+
+  /* ── SECOND SCREEN ── */
+  #screen2 {
+    position: fixed; inset: 0; z-index: 30;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    background: var(--deep);
+    opacity: 0; pointer-events: none;
+    transition: opacity 1.5s ease;
+  }
+  #screen2.show { opacity: 1; pointer-events: all; }
+
+  .love-letter {
+    max-width: 560px; padding: 2.5rem 2rem;
+    border: 1px solid rgba(201,169,110,.25);
+    border-radius: 4px;
+    background: rgba(255,255,255,.03);
+    backdrop-filter: blur(8px);
+    text-align: center;
+    position: relative;
+  }
+  .love-letter::before {
+    content: '❤';
+    position: absolute; top: -1rem; left: 50%; transform: translateX(-50%);
+    font-size: 1.6rem; filter: drop-shadow(0 0 8px var(--rose));
+  }
+  .love-letter h2 {
+    font-family: 'Playfair Display', serif;
+    font-style: italic; font-size: 2rem;
+    color: var(--cream); margin-bottom: 1.2rem;
+  }
+  .love-letter p {
+    color: var(--rose-soft); font-size: 1.1rem;
+    line-height: 1.9; margin-bottom: .8rem;
+  }
+  .love-letter .sig {
+    margin-top: 1.4rem;
+    color: var(--gold); font-style: italic; font-size: 1rem;
+  }
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="stars"></div>
+<div id="glow"></div>
+<canvas id="canvas"></canvas>
+
+<div id="overlay">
+  <div class="title" id="title">Para a Minha Princesa</div>
+  <div class="subtitle" id="sub">com todo o meu amor</div>
+  <div class="msg" id="msg">Cada batida do meu coração é tua…<br>e hoje quero que vejas isso.</div>
+</div>
+
+<div id="btn-wrap" id="btnw">
+  <button id="btn">Abrir o meu coração ❤</button>
+</div>
+
+<div id="screen2">
+  <div class="love-letter">
+    <h2>Meu Amor</h2>
+    <p>Não existem palavras suficientes no mundo inteiro para descrever o que sinto por ti.</p>
+    <p>És a razão do meu sorriso, o calor do meu dia e a paz da minha noite.</p>
+    <p>Cada momento contigo é um tesouro que guardo com todo o cuidado no fundo do coração.</p>
+    <p>Tu és a minha princesa — hoje, amanhã e para sempre.</p>
+    <p>Obrigado por seres a luz da minha vida e por me fazeres sentir tão amado.</p>
+    <p>Eu te amo mais do que as palavras podem expressar, e prometo continuar a amar-te com cada fibra do meu ser.</p>
+    <div class="sig">— Com todo o meu amor, sempre teu 💕</div>
+  </div>
+</div>
+
+<script>
+/* ── CURSOR ── */
+const cur = document.getElementById('cursor');
+document.addEventListener('mousemove', e => {
+  cur.style.left = e.clientX + 'px';
+  cur.style.top  = e.clientY + 'px';
+});
+
+/* ── STARS ── */
+const starsEl = document.getElementById('stars');
+for (let i = 0; i < 180; i++) {
+  const s = document.createElement('div');
+  const size = Math.random() * 2.5 + .5;
+  const dur  = Math.random() * 4 + 2;
+  const del  = Math.random() * 6;
+  Object.assign(s.style, {
+    position: 'absolute',
+    width: size + 'px', height: size + 'px',
+    background: `rgba(255,255,255,${Math.random()*.9+.1})`,
+    borderRadius: '50%',
+    left: Math.random()*100 + '%',
+    top:  Math.random()*100 + '%',
+    animation: `starTwinkle ${dur}s ${del}s ease-in-out infinite`
+  });
+  starsEl.appendChild(s);
+}
+const ss = document.createElement('style');
+ss.textContent = `
+@keyframes starTwinkle {
+  0%,100%{opacity:.2;transform:scale(1);}
+  50%{opacity:1;transform:scale(1.5);}
+}`;
+document.head.appendChild(ss);
+
+/* ── PETALS ── */
+function spawnPetal() {
+  const p = document.createElement('div');
+  p.className = 'petal';
+  const size = Math.random()*12+6;
+  p.style.left = Math.random()*100 + 'vw';
+  p.style.width = size + 'px';
+  p.style.height = size + 'px';
+  p.style.animationDuration = (Math.random()*6+5) + 's';
+  p.style.animationDelay = (Math.random()*3) + 's';
+  document.body.appendChild(p);
+  setTimeout(() => p.remove(), 11000);
+}
+setInterval(spawnPetal, 350);
+
+/* ── HEART CANVAS ── */
+const canvas = document.getElementById('canvas');
+const ctx    = canvas.getContext('2d');
+let W, H, cx, cy, particles = [], filled = 0;
+
+function resize() {
+  W = canvas.width  = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+  cx = W / 2; cy = H / 2;
+}
+resize();
+window.addEventListener('resize', resize);
+
+/* Heart parametric */
+function heartPoint(t, scale) {
+  const x = 16 * Math.pow(Math.sin(t), 3);
+  const y = -(13*Math.cos(t) - 5*Math.cos(2*t) - 2*Math.cos(3*t) - Math.cos(4*t));
+  return { x: cx + x * scale, y: cy + y * scale };
+}
+
+/* Build target points */
+const TOTAL   = 700;
+const SCALE   = Math.min(W, H) * 0.038;
+const targets = [];
+for (let i = 0; i < TOTAL; i++) {
+  const t = (i / TOTAL) * Math.PI * 2;
+  targets.push(heartPoint(t, SCALE));
+}
+
+/* Particles start scattered */
+for (let i = 0; i < TOTAL; i++) {
+  const angle = Math.random() * Math.PI * 2;
+  const dist  = Math.random() * Math.max(W, H) * 0.6;
+  particles.push({
+    x:  cx + Math.cos(angle) * dist,
+    y:  cy + Math.sin(angle) * dist,
+    tx: targets[i].x,
+    ty: targets[i].y,
+    size: Math.random() * 2.5 + 1,
+    color: `hsl(${330 + Math.random()*30}, 100%, ${60+Math.random()*20}%)`,
+    speed: Math.random() * 0.012 + 0.004,
+    delay: Math.random() * 0.6    // 0–60% of animation spent waiting
+  });
+}
+
+let progress = 0; // 0 → 1
+let started  = false;
+let textShown = false;
+
+function lerp(a, b, t) { return a + (t - a) * t; }
+
+function easeInOut(t) { return t < .5 ? 2*t*t : -1+(4-2*t)*t; }
+
+function draw(ts) {
+  requestAnimationFrame(draw);
+  ctx.clearRect(0, 0, W, H);
+
+  if (started) progress = Math.min(progress + 0.003, 1);
+
+  // Show text when heart is ~40% formed
+  if (progress > 0.38 && !textShown) {
+    textShown = true;
+    document.getElementById('title').classList.add('show');
+    setTimeout(() => document.getElementById('sub').classList.add('show'), 400);
+    setTimeout(() => document.getElementById('msg').classList.add('show'), 900);
+    setTimeout(() => {
+      const bw = document.getElementById('btn-wrap');
+      bw.classList.add('show');
+    }, 1800);
+    document.getElementById('glow').style.opacity = '1';
+  }
+
+  const p = easeInOut(progress);
+
+  particles.forEach(par => {
+    // each particle has its own local progress
+    const local = Math.max(0, Math.min(1, (p - par.delay) / (1 - par.delay)));
+    const ep    = easeInOut(local);
+
+    const x = par.x + (par.tx - par.x) * ep;
+    const y = par.y + (par.ty - par.y) * ep;
+
+    ctx.beginPath();
+    ctx.arc(x, y, par.size * (0.5 + ep * 0.5), 0, Math.PI*2);
+    ctx.fillStyle = par.color;
+    ctx.globalAlpha = 0.2 + ep * 0.8;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  });
+
+  // inner glow when nearly done
+  if (progress > 0.7) {
+    const gp = (progress - 0.7) / 0.3;
+    ctx.save();
+    ctx.globalAlpha = gp * 0.15;
+    const grad = ctx.createRadialGradient(cx, cy-SCALE*.3, 0, cx, cy-SCALE*.3, SCALE*2);
+    grad.addColorStop(0, '#ff2d55');
+    grad.addColorStop(1, 'transparent');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+  }
+}
+requestAnimationFrame(draw);
+
+/* Start after short delay */
+setTimeout(() => { started = true; }, 500);
+
+/* ── BUTTON ── */
+document.getElementById('btn').addEventListener('click', () => {
+  document.getElementById('screen2').classList.add('show');
+  // add extra petals
+  for (let i = 0; i < 20; i++) spawnPetal();
+});
+
+/* click screen2 to close */
+document.getElementById('screen2').addEventListener('click', e => {
+  if (e.target === document.getElementById('screen2'))
+    document.getElementById('screen2').classList.remove('show');
+});
+</script>
+</body>
+</html>
